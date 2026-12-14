@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Love's Period Tracker</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', 'sans-serif'],
+                        handwriting: ['Dancing Script', 'cursive'],
+                    },
+                    colors: {
+                        softpink: '#fff0f5',
+                        loveletter: '#fffdf9',
+                        heartred: '#ff4d6d',
+                        textdark: '#590d22',
+                        accentpink: '#ff8fa3',
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 25px -5px rgba(255, 143, 163, 0.3)',
+                        'glow': '0 0 15px rgba(255, 77, 109, 0.2)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: theme('colors.softpink');
+            color: theme('colors.textdark');
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background Hearts */
+        .floating-heart {
+            position: absolute;
+            color: rgba(255, 143, 163, 0.2);
+            animation: floatup linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes floatup {
+            0% { transform: translateY(100vh) scale(0.5) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.8; }
+            80% { opacity: 0.8; }
+            100% { transform: translateY(-20vh) scale(1.2) rotate(45deg); opacity: 0; }
+        }
+
+        /* Paper-like styling for love letter */
+        .paper-lines {
+            background-image: repeating-linear-gradient(transparent, transparent 31px, #ffccd5 31px, #ffccd5 32px);
+            line-height: 32px;
+            padding-top: 8px;
+        }
+
+        /* Calendar specific styles */
+        .calendar-day {
+            transition: all 0.3s ease;
+        }
+        .calendar-day:hover {
+            transform: scale(1.1);
+        }
+        .calendar-day.period-day {
+            background-color: theme('colors.heartred');
+            color: white;
+            box-shadow: theme('boxShadow.glow');
+        }
+        .calendar-day.today {
+            border: 2px solid theme('colors.accentpink');
+        }
+        
+        /* Loading Overlay */
+        #loading-overlay {
+            transition: opacity 0.5s ease;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: theme('colors.softpink');
+        }
+        ::-webkit-scrollbar-thumb {
+            background: theme('colors.accentpink');
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: theme('colors.heartred');
+        }
+    </style>
+</head>
+<body class="min-h-screen py-8 px-4 sm:px-6 lg:px-8 font-sans selection:bg-accentpink selection:text-white">
+
+    <div id="loading-overlay" class="fixed inset-0 bg-softpink z-50 flex flex-col items-center justify-center">
+        <i class="fa-solid fa-heart text-heartred text-5xl animate-ping mb-4"></i>
+        <p class="text-accentpink font-semibold text-lg">Connecting with love...</p>
+    </div>
+
+    <!-- Background Hearts Container -->
+    <div id="hearts-container" class="fixed inset-0 pointer-events-none overflow-hidden z-[-1]"></div>
+
+    <div id="app-content" class="max-w-3xl mx-auto space-y-12 opacity-0 transition-opacity duration-1000 hidden">
+        
+        <header class="text-center space-y-2">
+            <h1 class="text-4xl md:text-5xl font-bold text-textdark drop-shadow-sm">
+                <i class="fa-solid fa-heart text-heartred text-3xl animate-pulse mr-2"></i>
+                For My Love
+                <i class="fa-solid fa-heart text-heartred text-3xl animate-pulse ml-2"></i>
+            </h1>
+            <p class="text-lg text-accentpink font-medium">Your cozy corner for tracking and comfort</p>
+        </header>
+
+        <!-- Section 1: Love Letter -->
+        <section class="bg-loveletter rounded-3xl p-6 md:p-8 shadow-soft border border-pink-100 relative">
+            <div class="absolute -top-4 -left-4 text-heartred text-4xl opacity-50 transform -rotate-12">
+                <i class="fa-solid fa-envelope-open-heart"></i>
+            </div>
+            
+            <h2 class="text-2xl font-bold mb-4 text-center text-textdark flex items-center justify-center gap-2">
+                <i class="fa-solid fa-pen-nib text-accentpink text-sm"></i>
+                A Note for You
+            </h2>
+            
+            <div class="relative mt-2">
+                <textarea id="love-letter" class="w-full h-48 bg-transparent border-none resize-none focus:ring-0 font-handwriting text-2xl text-textdark paper-lines outline-none placeholder-pink-300" placeholder="My dearest..."></textarea>
+            </div>
+            
+            <div class="flex justify-between items-center mt-4">
+                <span class="text-xs text-pink-400 italic"><i class="fa-solid fa-cloud-arrow-up"></i> Synced in real-time</span>
+                <button id="save-letter-btn" class="bg-heartred hover:bg-textdark text-white px-6 py-2 rounded-full font-semibold transition-colors duration-300 shadow-md flex items-center gap-2">
+                    <i class="fa-regular fa-floppy-disk"></i> Save Note
+                </button>
+            </div>
+            <p id="save-status" class="text-sm text-accentpink text-right mt-2 opacity-0 transition-opacity duration-300">Saved with love!</p>
+        </section>
+
+        <!-- Section 2: Period Tracker (Calendar) -->
+        <section class="bg-white rounded-3xl p-6 md:p-8 shadow-soft border border-pink-100">
+            <h2 class="text-2xl font-bold mb-6 text-center text-textdark flex items-center justify-center gap-2">
+                <i class="fa-regular fa-calendar-heart text-accentpink text-xl"></i>
+                Your Cycle Tracker
+            </h2>
+
+            <div class="max-w-md mx-auto relative">
+                <!-- Sync Indicator for Calendar -->
+                <div id="calendar-sync-indicator" class="absolute -top-10 right-0 text-xs text-pink-400 italic opacity-0 transition-opacity duration-300">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Saving...
+                </div>
+
+                <!-- Calendar Header -->
+                <div class="flex justify-between items-center mb-6">
+                    <button id="prev-month" class="p-2 text-accentpink hover:text-heartred hover:bg-pink-50 rounded-full transition-colors">
+                        <i class="fa-solid fa-chevron-left text-xl"></i>
+                    </button>
+                    <h3 id="month-year-display" class="text-xl font-bold text-textdark w-48 text-center">Month Year</h3>
+                    <button id="next-month" class="p-2 text-accentpink hover:text-heartred hover:bg-pink-50 rounded-full transition-colors">
+                        <i class="fa-solid fa-chevron-right text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Days of Week -->
+                <div class="grid grid-cols-7 gap-1 mb-2 text-center text-sm font-semibold text-accentpink">
+                    <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                </div>
+
+                <!-- Calendar Grid -->
+                <div id="calendar-grid" class="grid grid-cols-7 gap-2 text-center">
+                    <!-- Days will be generated by JS -->
+                </div>
+
+                <div class="mt-6 flex items-center justify-center gap-4 text-sm text-textdark">
+                    <div class="flex items-center gap-2">
+                        <div class="w-4 h-4 rounded-full bg-heartred shadow-glow"></div>
+                        <span>Period Day</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-4 h-4 rounded-full border-2 border-accentpink"></div>
+                        <span>Today</span>
+                    </div>
+                </div>
+                <p class="text-center text-xs text-pink-400 mt-4 italic">Tap a day to mark or unmark it securely.</p>
+            </div>
+        </section>
+
+        <!-- Section 3: Comfort & Care Tips -->
+        <section class="grid md:grid-cols-2 gap-6">
+            <!-- What to Eat -->
+            <div class="bg-white rounded-3xl p-6 shadow-soft border border-green-100 flex flex-col h-full">
+                <h3 class="text-xl font-bold mb-4 text-green-700 flex items-center gap-2">
+                    <div class="bg-green-100 p-2 rounded-full"><i class="fa-solid fa-mug-hot"></i></div>
+                    Nourish Your Body
+                </h3>
+                <ul class="space-y-3 flex-grow text-gray-700">
+                    <li class="flex items-start gap-3">
+                        <i class="fa-solid fa-check text-green-500 mt-1"></i>
+                        <span><strong>Dark Chocolate:</strong> Rich in magnesium, helps relax muscles and boosts mood.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="fa-solid fa-check text-green-500 mt-1"></i>
+                        <span><strong>Ginger Tea:</strong> Warm and soothing, great for reducing inflammation and cramps.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="fa-solid fa-check text-green-500 mt-1"></i>
+                        <span><strong>Warm Soups & Broths:</strong> Hydrating and easy on the tummy.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="fa-solid fa-check text-green-500 mt-1"></i>
+                        <span><strong>Bananas & Berries:</strong> Good for potassium and natural sugars for energy.</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- What to Avoid -->
+            <div class="bg-white rounded-3xl p-6 shadow-soft border border-red-100 flex flex-col h-full">
+                <h3 class="text-xl font-bold mb-4 text-red-700 flex items-center gap-2">
+                    <div class="bg-red-100 p-2 rounded-full"><i class="fa-solid fa-circle-exclamation"></i></div>
+                    Gentle Reminders
+                </h3>
+                <ul class="space-y-3 flex-grow text-gray-700">
+                    <li class="flex items-start gap-3">
+                        <i class="fa-solid fa-xmark text-red-400 mt-1 text-lg"></i>
+                        <span><strong>Excess Salt:</strong> Can cause water retention and make you feel bloated.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="fa-solid fa-xmark text-red-400 mt-1 text-lg"></i>
+                        <span><strong>Too Much Caffeine:</strong> Might narrow blood vessels and worsen cramps. Stick to herbal tea!</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="fa-solid fa-xmark text-red-400 mt-1 text-lg"></i>
+                        <span><strong>Highly Processed Foods:</strong> Can contribute to inflammation and lethargy.</span>
+                    </li>
+                     <li class="flex items-start gap-3">
+                        <i class="fa-solid fa-xmark text-red-400 mt-1 text-lg"></i>
+                        <span><strong>Stress:</strong> Take it easy today. You deserve rest and pampering.</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <footer class="text-center pb-8 pt-4">
+            <p class="text-accentpink font-medium flex items-center justify-center gap-2">
+                Made with <i class="fa-solid fa-heart text-heartred animate-bounce"></i> just for you
+            </p>
+        </footer>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- Firebase Configuration Setup ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-love-app';
+        let firebaseConfig = {};
+        
+        try {
+            if (typeof __firebase_config !== 'undefined') {
+                firebaseConfig = JSON.parse(__firebase_config);
+            }
+        } catch (e) {
+            console.error("Error parsing firebase config", e);
+        }
+
+        // --- Visual Hearts Setup ---
+        const createHearts = () => {
+            const container = document.getElementById('hearts-container');
+            const heartCount = 20;
+            for (let i = 0; i < heartCount; i++) {
+                const heart = document.createElement('i');
+                heart.className = 'fa-solid fa-heart floating-heart';
+                const left = Math.random() * 100;
+                const size = Math.random() * 1.5 + 0.5;
+                const delay = Math.random() * 15;
+                const duration = Math.random() * 10 + 15;
+                heart.style.left = `${left}vw`;
+                heart.style.fontSize = `${size}rem`;
+                heart.style.animationDelay = `${delay}s`;
+                heart.style.animationDuration = `${duration}s`;
+                container.appendChild(heart);
+            }
+        };
+        createHearts();
+
+        // --- Application State ---
+        let db, auth;
+        let userId = null;
+        let periodDates = new Set();
+        let currentDate = new Date();
+        
+        // DOM Elements
+        const calendarGrid = document.getElementById('calendar-grid');
+        const monthYearDisplay = document.getElementById('month-year-display');
+        const prevMonthBtn = document.getElementById('prev-month');
+        const nextMonthBtn = document.getElementById('next-month');
+        const loveLetterTextarea = document.getElementById('love-letter');
+        const saveBtn = document.getElementById('save-letter-btn');
+        const saveStatus = document.getElementById('save-status');
+        const syncIndicator = document.getElementById('calendar-sync-indicator');
+
+        const initApp = async () => {
+            try {
+                // Initialize Firebase
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Authenticate (Use Custom Token if available, otherwise anonymous)
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                
+                userId = auth.currentUser.uid;
+                
+                // Set up real-time listeners AFTER authentication
+                setupListeners();
+
+                // Hide loading overlay, show app
+                document.getElementById('loading-overlay').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loading-overlay').style.display = 'none';
+                    const appContent = document.getElementById('app-content');
+                    appContent.classList.remove('hidden');
+                    // Small delay to trigger opacity transition
+                    setTimeout(() => appContent.style.opacity = '1', 50);
+                }, 500);
+
+            } catch (error) {
+                console.error("Initialization error:", error);
+                document.getElementById('loading-overlay').innerHTML = `
+                    <div class="text-center">
+                        <i class="fa-solid fa-triangle-exclamation text-red-500 text-4xl mb-4"></i>
+                        <p class="text-textdark">Couldn't connect to the database.</p>
+                        <p class="text-sm text-gray-500 mt-2">Please try refreshing the page.</p>
+                    </div>
+                `;
+            }
+        };
+
+        const setupListeners = () => {
+            // 1. Love Letter Listener (Public/Shared path so both you and her see the exact same note)
+            const letterRef = doc(db, 'artifacts', appId, 'public', 'data', 'messages', 'love_letter');
+            
+            onSnapshot(letterRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    // Update if the user isn't currently typing (to prevent jumping cursor)
+                    if (document.activeElement !== loveLetterTextarea) {
+                        loveLetterTextarea.value = data.text || '';
+                    }
+                }
+            }, (error) => {
+                console.error("Error listening to love letter:", error);
+            });
+
+            // Handle Saving Love Letter
+            saveBtn.addEventListener('click', async () => {
+                const newText = loveLetterTextarea.value;
+                try {
+                    await setDoc(letterRef, { text: newText }, { merge: true });
+                    
+                    // Visual feedback
+                    saveStatus.style.opacity = '1';
+                    saveBtn.innerHTML = '<i class="fa-solid fa-check"></i> Saved!';
+                    saveBtn.classList.add('bg-green-500');
+                    saveBtn.classList.remove('bg-heartred');
+                    
+                    setTimeout(() => {
+                        saveStatus.style.opacity = '0';
+                        saveBtn.innerHTML = '<i class="fa-regular fa-floppy-disk"></i> Save Note';
+                        saveBtn.classList.remove('bg-green-500');
+                        saveBtn.classList.add('bg-heartred');
+                    }, 2000);
+                } catch (e) {
+                    console.error("Error saving letter:", e);
+                }
+            });
+
+            // 2. Period Tracker Listener (Private path so only she can access her history securely)
+            const datesRef = doc(db, 'artifacts', appId, 'users', userId, 'tracker', 'history');
+            
+            onSnapshot(datesRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    periodDates = new Set(data.dates || []);
+                    renderCalendar(); // Re-render to show updated dates
+                }
+            }, (error) => {
+                console.error("Error listening to period dates:", error);
+            });
+        };
+
+        const formatDateString = (year, month, day) => {
+            const m = (month + 1).toString().padStart(2, '0');
+            const d = day.toString().padStart(2, '0');
+            return `${year}-${m}-${d}`;
+        };
+
+        const toggleDate = async (dateString, dayElement) => {
+            if (!userId) return; // Ensure authenticated
+
+            // Optimistic UI Update
+            if (periodDates.has(dateString)) {
+                periodDates.delete(dateString);
+                dayElement.classList.remove('period-day');
+            } else {
+                periodDates.add(dateString);
+                dayElement.classList.add('period-day');
+                dayElement.animate([
+                    { transform: 'scale(1)' },
+                    { transform: 'scale(1.2)' },
+                    { transform: 'scale(1)' }
+                ], { duration: 300, easing: 'ease-out' });
+            }
+
+            // Show sync indicator
+            syncIndicator.style.opacity = '1';
+            syncIndicator.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Saving...';
+
+            // Sync with Firebase
+            const datesRef = doc(db, 'artifacts', appId, 'users', userId, 'tracker', 'history');
+            try {
+                await setDoc(datesRef, { dates: Array.from(periodDates) }, { merge: true });
+                syncIndicator.innerHTML = '<i class="fa-solid fa-check text-green-500"></i> Saved';
+            } catch (error) {
+                console.error("Error updating date:", error);
+                syncIndicator.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-red-500"></i> Error';
+            }
+
+            // Hide sync indicator
+            setTimeout(() => {
+                syncIndicator.style.opacity = '0';
+            }, 2000);
+        };
+
+        const renderCalendar = () => {
+            calendarGrid.innerHTML = '';
+            
+            const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            monthYearDisplay.textContent = `${months[month]} ${year}`;
+            
+            const firstDayOfMonth = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            
+            const today = new Date();
+            const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
+            const currentDay = today.getDate();
+
+            // Add empty cells for padding
+            for (let i = 0; i < firstDayOfMonth; i++) {
+                const emptyCell = document.createElement('div');
+                calendarGrid.appendChild(emptyCell);
+            }
+
+            // Add day cells
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayCell = document.createElement('button');
+                const dateString = formatDateString(year, month, day);
+                
+                dayCell.textContent = day;
+                dayCell.className = `calendar-day w-10 h-10 mx-auto rounded-full flex items-center justify-center font-medium text-gray-700 bg-gray-50 hover:bg-pink-100 focus:outline-none transition-all`;
+                
+                if (isCurrentMonth && day === currentDay) {
+                    dayCell.classList.add('today');
+                    dayCell.classList.remove('bg-gray-50');
+                }
+
+                if (periodDates.has(dateString)) {
+                    dayCell.classList.add('period-day');
+                    dayCell.classList.remove('bg-gray-50', 'text-gray-700');
+                }
+
+                dayCell.addEventListener('click', () => toggleDate(dateString, dayCell));
+                calendarGrid.appendChild(dayCell);
+            }
+        };
+
+        // Calendar Navigation
+        prevMonthBtn.addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        });
+
+        nextMonthBtn.addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        });
+
+        // Initialize empty calendar first so UI is ready, then wait for Firebase to populate dates
+        renderCalendar();
+        
+        // Start Firebase Initialization
+        initApp();
+    </script>
+</body>
+</html>
