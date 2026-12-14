@@ -106,6 +106,9 @@
             background: theme('colors.heartred');
         }
     </style>
+    <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#ff4d6d">
+<link rel="apple-touch-icon" href="./icon-192.png">
 </head>
 <body class="min-h-screen py-8 px-4 sm:px-6 lg:px-8 font-sans selection:bg-accentpink selection:text-white">
 
@@ -269,15 +272,15 @@
 
         // --- Firebase Configuration Setup ---
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-love-app';
-        let firebaseConfig = {};
-        
-        try {
-            if (typeof __firebase_config !== 'undefined') {
-                firebaseConfig = JSON.parse(__firebase_config);
-            }
-        } catch (e) {
-            console.error("Error parsing firebase config", e);
-        }
+        const firebaseConfig = {
+  apiKey: "AIzaSyCji2ssQTJeTyJlGi0L-oFmFSw0Z_RCGXU",
+  authDomain: "lovetracker-c46ef.firebaseapp.com",
+  projectId: "lovetracker-c46ef",
+  storageBucket: "lovetracker-c46ef.firebasestorage.app",
+  messagingSenderId: "48782473787",
+  appId: "1:48782473787:web:94b03bd170a64e6ff3ba1e",
+  measurementId: "G-L4CTE7CTGX"
+};
 
         // --- Visual Hearts Setup ---
         const createHearts = () => {
